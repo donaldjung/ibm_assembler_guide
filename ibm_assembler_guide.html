@@ -1,0 +1,1580 @@
+from pathlib import Path
+from textwrap import dedent
+
+out = Path("/mnt/data/ibm_hlasm_complete_learning_guide.html")
+
+html = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A complete beginner-to-advanced guide to IBM High Level Assembler, z/Architecture, z/OS memory, PSW, modules, binder, dumps, IPCS, macros, services, recovery, performance, and study resources.">
+<title>IBM High Level Assembler — Complete Learning Guide</title>
+<style>
+:root{
+  --bg:#0b1020;
+  --panel:#121a2f;
+  --panel2:#18223b;
+  --text:#edf3ff;
+  --muted:#aebbd1;
+  --accent:#67b7ff;
+  --accent2:#7ee6b8;
+  --warn:#ffd580;
+  --danger:#ff8f9b;
+  --line:#2a385c;
+  --code:#070b15;
+  --shadow:0 14px 34px rgba(0,0,0,.24);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:linear-gradient(180deg,#09101e 0%,#0b1020 28%,#0e1425 100%);
+  color:var(--text);
+  line-height:1.68;
+}
+a{color:var(--accent)}
+a:hover{text-decoration:none}
+button,input{font:inherit}
+header.hero{
+  padding:72px 24px 48px;
+  background:
+    radial-gradient(circle at 80% 10%,rgba(103,183,255,.18),transparent 34%),
+    radial-gradient(circle at 15% 25%,rgba(126,230,184,.12),transparent 32%);
+  border-bottom:1px solid var(--line);
+}
+.hero-inner{max-width:1200px;margin:auto}
+.eyebrow{color:var(--accent2);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.82rem}
+h1{font-size:clamp(2.3rem,6vw,5rem);line-height:1.02;margin:.3rem 0 1rem;max-width:1000px}
+.hero p{max-width:850px;color:var(--muted);font-size:1.15rem}
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.badge{border:1px solid var(--line);background:rgba(255,255,255,.04);padding:8px 12px;border-radius:999px;color:#dfe9fb;font-size:.9rem}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);max-width:1500px;margin:auto}
+aside{
+  position:sticky;top:0;height:100vh;overflow:auto;padding:22px 16px 40px;border-right:1px solid var(--line);
+  background:rgba(9,15,29,.88);backdrop-filter:blur(12px)
+}
+.search{
+  width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+  background:#0c1325;color:var(--text);outline:none;margin-bottom:14px
+}
+.search:focus{border-color:var(--accent)}
+.nav-title{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:16px 8px 8px}
+nav a{display:block;padding:8px 10px;border-radius:8px;color:#dbe7fb;text-decoration:none;font-size:.92rem}
+nav a:hover,nav a.active{background:var(--panel2);color:white}
+main{padding:34px 38px 80px;max-width:1100px;width:100%}
+section.lesson{
+  scroll-margin-top:18px;
+  margin:0 0 30px;
+  padding:28px;
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(24,34,59,.92),rgba(18,26,47,.92));
+  border-radius:18px;
+  box-shadow:var(--shadow);
+}
+h2{font-size:clamp(1.55rem,3vw,2.25rem);line-height:1.2;margin:0 0 12px}
+h3{margin-top:26px;line-height:1.25}
+h4{margin-top:20px}
+p{margin:.7rem 0}
+ul,ol{padding-left:1.35rem}
+li{margin:.34rem 0}
+.lead{font-size:1.08rem;color:#dce8fb}
+.muted{color:var(--muted)}
+.callout{
+  margin:18px 0;padding:16px 18px;border-left:4px solid var(--accent);
+  background:rgba(103,183,255,.08);border-radius:0 12px 12px 0
+}
+.callout.analogy{border-left-color:var(--accent2);background:rgba(126,230,184,.08)}
+.callout.warn{border-left-color:var(--warn);background:rgba(255,213,128,.08)}
+.callout.danger{border-left-color:var(--danger);background:rgba(255,143,155,.08)}
+.callout strong{display:block;margin-bottom:4px}
+.grid{display:grid;gap:16px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(7,11,21,.32)}
+.card h3,.card h4{margin-top:0}
+.code-wrap{position:relative}
+pre{
+  overflow:auto;background:var(--code);border:1px solid #263452;color:#eaf2ff;
+  padding:17px;border-radius:12px;line-height:1.5;font-size:.92rem
+}
+code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace}
+:not(pre)>code{background:#0b1326;border:1px solid #263452;padding:.13rem .35rem;border-radius:5px;color:#dbe8ff}
+.copy-btn{
+  position:absolute;right:9px;top:9px;border:1px solid #34476f;background:#10192d;color:#dce7fb;
+  border-radius:8px;padding:5px 9px;cursor:pointer;font-size:.78rem
+}
+.copy-btn:hover{background:#192644}
+table{width:100%;border-collapse:collapse;margin:16px 0;display:block;overflow:auto}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#10182b}
+.diagram{
+  overflow:auto;margin:18px 0;padding:18px;border:1px dashed #40547e;border-radius:14px;background:#0a1121
+}
+.flow{display:flex;align-items:center;gap:10px;min-width:max-content}
+.node{padding:11px 14px;border:1px solid #48628f;background:#15213c;border-radius:10px;text-align:center;min-width:130px}
+.arrow{font-size:1.5rem;color:var(--accent)}
+.memory-map{max-width:660px;margin:18px auto}
+.mem-row{display:flex;border:1px solid var(--line);border-bottom:none}
+.mem-row:last-child{border-bottom:1px solid var(--line)}
+.mem-label{width:170px;padding:13px;background:#10182b;font-weight:700}
+.mem-body{flex:1;padding:13px}
+details{border:1px solid var(--line);border-radius:12px;margin:12px 0;background:rgba(8,14,27,.35)}
+summary{cursor:pointer;padding:14px 16px;font-weight:800}
+details>div{padding:0 16px 16px}
+.kicker{font-size:.85rem;text-transform:uppercase;letter-spacing:.09em;color:var(--accent2);font-weight:800}
+.checklist label{display:block;padding:8px 0}
+.checklist input{margin-right:9px;transform:scale(1.1)}
+.progress-shell{height:10px;border-radius:999px;background:#080d19;border:1px solid var(--line);overflow:hidden;margin:8px 0 16px}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{border:1px solid var(--line);background:#111a2f;color:white;padding:10px 14px;border-radius:10px;cursor:pointer;text-decoration:none}
+.btn:hover{background:#1a2745}
+.mini{font-size:.9rem}
+.term{font-weight:800;color:#cbe4ff}
+.footer{max-width:1100px;margin:0 auto;padding:0 38px 60px;color:var(--muted)}
+.hide-by-search{display:none!important}
+.mobile-nav{display:none}
+@media(max-width:980px){
+  .layout{display:block}
+  aside{display:none;position:fixed;z-index:10;left:0;top:0;width:min(88vw,340px)}
+  aside.open{display:block}
+  main{padding:22px 16px 70px}
+  section.lesson{padding:20px}
+  .mobile-nav{display:flex;position:sticky;top:0;z-index:8;gap:10px;padding:10px 16px;background:rgba(8,14,27,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .grid.two,.grid.three{grid-template-columns:1fr}
+}
+@media print{
+  body{background:white;color:black;font-size:10.5pt}
+  aside,.mobile-nav,.copy-btn,.controls{display:none!important}
+  .layout{display:block}
+  main{max-width:none;padding:0}
+  section.lesson{box-shadow:none;background:white;border:1px solid #bbb;break-inside:avoid}
+  pre{white-space:pre-wrap;background:#f6f6f6;color:black;border-color:#bbb}
+  a{color:black;text-decoration:underline}
+  .callout,.card,.diagram{background:white}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">IBM Z • z/Architecture • z/OS • HLASM</div>
+    <h1>IBM High Level Assembler: Complete Learning Guide</h1>
+    <p>
+      A beginner-to-advanced website for understanding instructions, registers, the PSW, virtual storage,
+      modules, the binder, macros, data sets, dumps, IPCS, recovery, authorized services, cross-memory,
+      concurrency, performance, and a practical learning path.
+    </p>
+    <div class="badges">
+      <span class="badge">Beginner foundations</span>
+      <span class="badge">PSW and memory diagrams</span>
+      <span class="badge">Code examples</span>
+      <span class="badge">Dump-analysis workflow</span>
+      <span class="badge">Composite-module explanation</span>
+      <span class="badge">Advanced systems topics</span>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-nav">
+  <button class="btn" id="openNav">☰ Contents</button>
+  <button class="btn" onclick="window.print()">Print / Save PDF</button>
+</div>
+
+<div class="layout">
+<aside id="sidebar">
+  <input id="search" class="search" type="search" placeholder="Search this guide…" aria-label="Search this guide">
+  <div class="nav-title">Progress</div>
+  <div class="progress-shell"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="mini muted" id="progressText">0% of lesson checks complete</div>
+  <div class="nav-title">Contents</div>
+  <nav id="toc">
+    <a href="#start">1. The big picture</a>
+    <a href="#layers">2. Four layers of mastery</a>
+    <a href="#cpu">3. CPU and registers</a>
+    <a href="#psw">4. Program Status Word</a>
+    <a href="#memory">5. Memory and storage</a>
+    <a href="#addressing">6. Addressability</a>
+    <a href="#source">7. Source structure</a>
+    <a href="#instructions">8. Instruction families</a>
+    <a href="#directives">9. Directives and data</a>
+    <a href="#modules">10. Modules and CSECTs</a>
+    <a href="#binder">11. Binder</a>
+    <a href="#reentrancy">12. Reuse and reentrancy</a>
+    <a href="#linkage">13. Linkage</a>
+    <a href="#macros">14. Macros</a>
+    <a href="#storage">15. Dynamic storage</a>
+    <a href="#services">16. z/OS services</a>
+    <a href="#datasets">17. Data-set programming</a>
+    <a href="#dumps">18. Abends and dumps</a>
+    <a href="#ipcs">19. IPCS</a>
+    <a href="#recovery">20. Recovery</a>
+    <a href="#authorized">21. Authorized programming</a>
+    <a href="#crossmemory">22. Cross-memory</a>
+    <a href="#concurrency">23. Concurrency</a>
+    <a href="#performance">24. Performance</a>
+    <a href="#roadmap">25. Learning sequence</a>
+    <a href="#projects">26. Practice projects</a>
+    <a href="#resources">27. Resources</a>
+    <a href="#glossary">28. Glossary</a>
+  </nav>
+  <div class="controls">
+    <button class="btn" onclick="expandAll()">Expand all</button>
+    <button class="btn" onclick="collapseAll()">Collapse all</button>
+    <button class="btn" onclick="window.print()">Print</button>
+  </div>
+</aside>
+
+<main>
+<section class="lesson searchable" id="start">
+  <div class="kicker">Orientation</div>
+  <h2>1. The big picture: how an assembler program becomes a running program</h2>
+  <p class="lead">
+    HLASM is not just a language. It sits inside a pipeline involving the assembler, the binder,
+    z/OS program management, virtual storage, and the processor.
+  </p>
+
+  <div class="diagram">
+    <div class="flow">
+      <div class="node"><strong>HLASM source</strong><br><small>Human-readable symbols</small></div>
+      <div class="arrow">→</div>
+      <div class="node"><strong>Assembler</strong><br><small>Creates object code</small></div>
+      <div class="arrow">→</div>
+      <div class="node"><strong>Object module</strong><br><small>Relocatable machine code</small></div>
+      <div class="arrow">→</div>
+      <div class="node"><strong>Binder</strong><br><small>Combines and resolves</small></div>
+      <div class="arrow">→</div>
+      <div class="node"><strong>Load module / program object</strong></div>
+      <div class="arrow">→</div>
+      <div class="node"><strong>Loader</strong><br><small>Places it in virtual storage</small></div>
+      <div class="arrow">→</div>
+      <div class="node"><strong>CPU</strong><br><small>Executes under the PSW</small></div>
+    </div>
+  </div>
+
+  <div class="callout analogy">
+    <strong>Analogy: building and opening a restaurant</strong>
+    The source code is the architectural plan. The assembler converts the plan into prefabricated pieces.
+    The binder joins the pieces, resolves where doors and pipes connect, and produces the finished building.
+    The loader opens the building for use. The CPU is the staff following instructions inside it.
+  </div>
+
+  <p>A dump investigation usually walks backward:</p>
+  <pre><code>abend address
+  → executable module
+  → module offset
+  → binder map
+  → CSECT
+  → assembler listing
+  → failing source statement</code></pre>
+
+  <div class="checklist">
+    <label><input type="checkbox"> I can explain the difference between source, object, and executable modules.</label>
+    <label><input type="checkbox"> I understand why the binder is separate from the assembler.</label>
+  </div>
+</section>
+
+<section class="lesson searchable" id="layers">
+  <div class="kicker">Mental model</div>
+  <h2>2. The four layers of HLASM mastery</h2>
+  <div class="grid two">
+    <div class="card">
+      <h3>1. HLASM language</h3>
+      <p>Statements, labels, operands, machine instructions, assembler directives, macros, symbols, DSECTs, and CSECTs.</p>
+    </div>
+    <div class="card">
+      <h3>2. z/Architecture hardware</h3>
+      <p>Registers, the PSW, instruction formats, condition codes, storage protection, addressing, and interruptions.</p>
+    </div>
+    <div class="card">
+      <h3>3. z/OS programming</h3>
+      <p>Linkage, program management, virtual storage, system services, data management, recovery, and security context.</p>
+    </div>
+    <div class="card">
+      <h3>4. Diagnostics and tooling</h3>
+      <p>Assembler listings, binder maps, abend messages, dumps, IPCS, traces, and module mapping.</p>
+    </div>
+  </div>
+
+  <div class="callout analogy">
+    <strong>Analogy: learning to drive professionally</strong>
+    HLASM syntax is the steering wheel and pedals. z/Architecture is how the engine and transmission work.
+    z/OS is the road system and traffic law. Dump analysis is the mechanic’s diagnostic equipment.
+    Knowing only one layer leaves major blind spots.
+  </div>
+
+  <details open>
+    <summary>What “High Level” means</summary>
+    <div>
+      <p>HLASM is still assembly language. “High Level” refers to the assembler product’s richer facilities:</p>
+      <ul>
+        <li>Macro language and conditional assembly</li>
+        <li>Symbolic expressions and attributes</li>
+        <li>Detailed listings and cross-references</li>
+        <li>GOFF and structured object output</li>
+        <li>Associated data, or ADATA</li>
+        <li>External assembler functions and diagnostics</li>
+      </ul>
+      <p>You still control registers, addresses, bytes, bits, storage layouts, and machine instructions directly.</p>
+    </div>
+  </details>
+</section>
+
+<section class="lesson searchable" id="cpu">
+  <div class="kicker">Architecture</div>
+  <h2>3. CPU execution model and registers</h2>
+  <p class="lead">IBM Z has multiple register sets. The 16 general-purpose registers are the ones application assembler programmers encounter most often.</p>
+
+  <h3>General-purpose registers</h3>
+  <table>
+    <thead><tr><th>Register</th><th>Common convention</th><th>Important warning</th></tr></thead>
+    <tbody>
+      <tr><td>R0</td><td>Work register or special instruction operand</td><td>Some instructions treat R0 specially.</td></tr>
+      <tr><td>R1</td><td>Parameter-list address</td><td>It does not magically contain parameters unless the caller placed the address there.</td></tr>
+      <tr><td>R2–R11</td><td>Work registers</td><td>Preservation depends on linkage convention.</td></tr>
+      <tr><td>R12</td><td>Often a base register</td><td>Convention, not a hardware rule.</td></tr>
+      <tr><td>R13</td><td>Current save area or stack frame</td><td>A corrupted R13 can destroy traceback.</td></tr>
+      <tr><td>R14</td><td>Return address</td><td>Must be preserved if the routine will return through it.</td></tr>
+      <tr><td>R15</td><td>Entry point, return code, or work register</td><td>Its meaning changes by context.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout analogy">
+    <strong>Analogy: a mechanic’s workbench</strong>
+    Registers are the small, extremely fast trays directly beside the mechanic. Main storage is the large parts room.
+    Moving a value into a register is like bringing a part to the bench so it can be worked on immediately.
+  </div>
+
+  <h3>Other register families</h3>
+  <div class="grid two">
+    <div class="card"><h4>Access registers</h4><p>Used with access-register mode and ALETs to reach data spaces or other addressability contexts.</p></div>
+    <div class="card"><h4>Floating-point registers</h4><p>Hold hexadecimal, binary, and decimal floating-point values depending on the instruction facility.</p></div>
+    <div class="card"><h4>Vector registers</h4><p>Support SIMD processing: one instruction can operate on many values.</p></div>
+    <div class="card"><h4>Control registers</h4><p>Control architectural functions such as translation and interruption behavior. Ordinary applications do not directly manipulate them.</p></div>
+  </div>
+
+  <div class="checklist">
+    <label><input type="checkbox"> I know the conventional roles of R1, R13, R14, and R15.</label>
+    <label><input type="checkbox"> I understand that register meanings come from conventions, not permanent hardware labels.</label>
+  </div>
+</section>
+
+<section class="lesson searchable" id="psw">
+  <div class="kicker">Core concept</div>
+  <h2>4. The Program Status Word (PSW)</h2>
+  <p class="lead">
+    The PSW is the processor’s execution-control record. It describes where execution is occurring and under what rules.
+  </p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 1000 220" width="100%" role="img" aria-label="Conceptual PSW diagram">
+      <rect x="20" y="60" width="960" height="100" rx="12" fill="#111b31" stroke="#4a6595"/>
+      <rect x="35" y="75" width="145" height="70" rx="8" fill="#1a2948"/>
+      <rect x="190" y="75" width="120" height="70" rx="8" fill="#1a2948"/>
+      <rect x="320" y="75" width="100" height="70" rx="8" fill="#1a2948"/>
+      <rect x="430" y="75" width="130" height="70" rx="8" fill="#1a2948"/>
+      <rect x="570" y="75" width="155" height="70" rx="8" fill="#1a2948"/>
+      <rect x="735" y="75" width="230" height="70" rx="8" fill="#1a2948"/>
+      <g fill="#edf3ff" font-family="Arial" font-size="16" text-anchor="middle">
+        <text x="108" y="104">Interrupt</text><text x="108" y="126">masks</text>
+        <text x="250" y="104">Storage</text><text x="250" y="126">key</text>
+        <text x="370" y="104">State</text><text x="370" y="126">bits</text>
+        <text x="495" y="104">Condition</text><text x="495" y="126">code</text>
+        <text x="648" y="104">Addressing</text><text x="648" y="126">controls</text>
+        <text x="850" y="104">Instruction address</text><text x="850" y="126">where execution continues</text>
+      </g>
+      <text x="500" y="35" fill="#7ee6b8" font-family="Arial" font-size="23" text-anchor="middle">Conceptual view — exact bit positions depend on architecture mode</text>
+    </svg>
+  </div>
+
+  <div class="callout analogy">
+    <strong>Analogy: a GPS plus a rulebook</strong>
+    The instruction address is the GPS location. The condition code is the result of the last relevant test.
+    The state and mask bits are the rulebook determining what the processor may do and which events may interrupt it.
+  </div>
+
+  <h3>What the PSW conceptually controls</h3>
+  <ul>
+    <li>Next instruction address</li>
+    <li>24-, 31-, or 64-bit addressing behavior</li>
+    <li>Problem state versus supervisor state</li>
+    <li>Storage-protection key</li>
+    <li>Dynamic address translation state</li>
+    <li>Address-space-control mode</li>
+    <li>Condition code</li>
+    <li>Arithmetic program mask</li>
+    <li>Wait state</li>
+    <li>Interruption-enable masks</li>
+  </ul>
+
+  <h3>Condition code</h3>
+  <p>The two-bit condition code can represent CC 0, 1, 2, or 3. Its meaning depends on the instruction that set it.</p>
+  <pre><code>Typical compare interpretation:
+CC 0  operands equal
+CC 1  first operand lower
+CC 2  first operand higher
+CC 3  special or unordered condition, where applicable</code></pre>
+
+  <p>Conditional branch masks select one or more condition codes:</p>
+  <pre><code>Mask 8 → branch for CC 0
+Mask 4 → branch for CC 1
+Mask 2 → branch for CC 2
+Mask 1 → branch for CC 3</code></pre>
+
+  <p>Extended mnemonics make common tests easier to read:</p>
+  <pre><code>         C     3,VALUE
+         BE    EQUAL
+         BH    HIGH
+         BL    LOW
+         BNE   NOT_EQUAL</code></pre>
+
+  <div class="callout warn">
+    <strong>Important</strong>
+    Never assume CC 1 always means “low” or CC 2 always means “high.” Read the definition of the instruction that set the condition code.
+  </div>
+
+  <h3>Old and new PSWs</h3>
+  <div class="diagram">
+    <div class="flow">
+      <div class="node">Current PSW</div><div class="arrow">→</div>
+      <div class="node">Stored as interruption’s old PSW</div><div class="arrow">→</div>
+      <div class="node">Corresponding new PSW loaded</div><div class="arrow">→</div>
+      <div class="node">z/OS handler runs</div>
+    </div>
+  </div>
+
+  <p>Interruption classes include program, supervisor call, I/O, external, machine check, and restart.</p>
+
+  <h3>Reading a PSW in a dump</h3>
+  <pre><code>PSW AT TIME OF ERROR
+078D1000 80001234
+
+ILC 4
+INTC 0004</code></pre>
+  <p>Important items include the instruction address, instruction-length code, interruption code, addressing mode, state, and storage key.</p>
+
+  <div class="callout danger">
+    <strong>Do not blindly subtract the ILC</strong>
+    Depending on the interruption, the PSW address can point at the failing instruction, the next sequential instruction,
+    or another architecturally defined point. Use the interruption type and instruction rules together.
+  </div>
+
+  <div class="checklist">
+    <label><input type="checkbox"> I can explain the purpose of the PSW in one sentence.</label>
+    <label><input type="checkbox"> I understand why the PSW is central to dump analysis.</label>
+    <label><input type="checkbox"> I know the condition code meaning depends on the instruction.</label>
+  </div>
+</section>
+
+<section class="lesson searchable" id="memory">
+  <div class="kicker">Storage model</div>
+  <h2>5. Memory, virtual storage, real storage, and auxiliary storage</h2>
+  <div class="grid three">
+    <div class="card"><h3>Virtual storage</h3><p>The addresses your program uses.</p></div>
+    <div class="card"><h3>Real storage</h3><p>Physical memory frames currently holding pages.</p></div>
+    <div class="card"><h3>Auxiliary storage</h3><p>DASD space that can hold inactive virtual-storage pages.</p></div>
+  </div>
+
+  <div class="callout analogy">
+    <strong>Analogy: apartment addresses</strong>
+    Your program sees apartment numbers: virtual addresses. The building manager maps them to real physical rooms.
+    Furniture not currently needed may be stored in a warehouse: auxiliary storage. The program normally does not know the physical placement.
+  </div>
+
+  <h3>Address spaces</h3>
+  <p>A job, started task, or TSO user normally runs in an address space containing private storage, common storage, loaded modules, work areas, control blocks, and system regions.</p>
+
+  <h3>The line and the bar</h3>
+  <div class="memory-map">
+    <div class="mem-row"><div class="mem-label">Above the bar</div><div class="mem-body">Above 2 GB — 64-bit storage</div></div>
+    <div class="mem-row"><div class="mem-label">The bar</div><div class="mem-body">2 GB boundary</div></div>
+    <div class="mem-row"><div class="mem-label">Above the line</div><div class="mem-body">16 MB through 2 GB</div></div>
+    <div class="mem-row"><div class="mem-label">The line</div><div class="mem-body">16 MB boundary</div></div>
+    <div class="mem-row"><div class="mem-label">Below the line</div><div class="mem-body">0 through 16 MB</div></div>
+  </div>
+
+  <h3>AMODE versus RMODE</h3>
+  <table>
+    <thead><tr><th>Term</th><th>Question it answers</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td>AMODE</td><td>What kind of addresses does the program use while executing?</td><td>24, 31, 64, ANY</td></tr>
+      <tr><td>RMODE</td><td>Where is the program allowed to reside?</td><td>24, ANY, 64, SPLIT</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout analogy">
+    <strong>Analogy: eyesight versus home address</strong>
+    AMODE is how far the program can “see.” RMODE is where the program’s house may be built. A program can live above the line while executing in AMODE 31.
+  </div>
+
+  <h3>Storage protection</h3>
+  <p>z/OS uses storage keys and state controls to stop programs from touching storage they are not permitted to access. Violations often surface as protection or addressing failures.</p>
+</section>
+
+<section class="lesson searchable" id="addressing">
+  <div class="kicker">Essential skill</div>
+  <h2>6. Addressability: how symbols become real addresses</h2>
+  <p>The processor does not understand the symbol <code>CUSTOMER</code>. The assembler converts it to a base register, optional index register, and displacement.</p>
+
+  <pre><code>Effective address =
+    contents of base register
+  + contents of index register
+  + displacement encoded in instruction</code></pre>
+
+  <div class="callout analogy">
+    <strong>Analogy: finding an item in a warehouse</strong>
+    The base register tells you which aisle. The index register can select a shelf or table element.
+    The displacement tells you the exact distance from the start of the aisle.
+  </div>
+
+  <h3>USING</h3>
+  <pre><code>MYPROG   CSECT
+         LR    12,15
+         USING MYPROG,12</code></pre>
+
+  <p><code>LR 12,15</code> changes the CPU register. <code>USING MYPROG,12</code> changes only the assembler’s understanding.</p>
+
+  <div class="callout danger">
+    <strong>The classic beginner mistake</strong>
+    <code>USING</code> does not load a register. If R12 does not actually contain the address promised by the USING,
+    the source may assemble correctly but access the wrong storage at runtime.
+  </div>
+
+  <h3>DROP</h3>
+  <pre><code>         DROP  12</code></pre>
+  <p><code>DROP</code> tells the assembler to stop considering R12 a valid base. It does not change R12.</p>
+
+  <h3>Topics to master</h3>
+  <ul>
+    <li>Base-displacement addressing</li>
+    <li>Indexing and table traversal</li>
+    <li>12-bit and long displacements</li>
+    <li>Relative instructions</li>
+    <li>Multiple base registers</li>
+    <li>Literal pools and <code>LTORG</code></li>
+    <li>Address constants and relocatable expressions</li>
+    <li>24-, 31-, and 64-bit addresses</li>
+    <li>Address-mode switching</li>
+    <li>Access-register addressing</li>
+    <li><code>PUSH USING</code> and <code>POP USING</code></li>
+  </ul>
+
+  <details>
+    <summary>Worked example: accessing a field through a DSECT</summary>
+    <div>
+      <pre><code>MYMAP    DSECT
+FIELD1   DS    F
+FIELD2   DS    CL8
+
+         USING MYMAP,5
+         L     3,FIELD1</code></pre>
+      <p>R5 must point to a real storage area whose layout matches <code>MYMAP</code>. <code>FIELD1</code> is an offset within that layout.</p>
+    </div>
+  </details>
+</section>
+
+<section class="lesson searchable" id="source">
+  <div class="kicker">Language basics</div>
+  <h2>7. Assembler source structure</h2>
+  <pre><code>Label     Operation     Operands     Remarks</code></pre>
+  <pre><code>LOOP      MVC           OUTPUT,INPUT      COPY RECORD</code></pre>
+
+  <p>You need to learn:</p>
+  <div class="grid two">
+    <div class="card">
+      <ul>
+        <li>Labels and ordinary symbols</li>
+        <li>Local symbols</li>
+        <li>Sequence symbols</li>
+        <li>Operation codes</li>
+        <li>Operand syntax</li>
+        <li>Comments and remarks</li>
+      </ul>
+    </div>
+    <div class="card">
+      <ul>
+        <li>Continuation rules</li>
+        <li>Absolute and relocatable expressions</li>
+        <li>Location counter</li>
+        <li>Attribute references</li>
+        <li>Literals</li>
+        <li>EBCDIC and source encoding</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout analogy">
+    <strong>Analogy: a sentence with fixed roles</strong>
+    The label names the sentence, the operation is the verb, the operands are the objects of the verb,
+    and the remarks explain the intention to a human reader.
+  </div>
+</section>
+
+<section class="lesson searchable" id="instructions">
+  <div class="kicker">Machine language families</div>
+  <h2>8. Instruction families</h2>
+  <p class="lead">Do not try to memorize every instruction at once. Learn families and ask the same six questions for each instruction.</p>
+
+  <ol>
+    <li>How many bytes does it read or write?</li>
+    <li>Does it sign-extend or zero-extend?</li>
+    <li>What register width does it alter?</li>
+    <li>Does it set the condition code?</li>
+    <li>What alignment or format does it require?</li>
+    <li>What exceptions can it generate?</li>
+  </ol>
+
+  <details open>
+    <summary>Loading and storing</summary>
+    <div>
+      <pre><code>L      Load 32-bit value
+LG     Load 64-bit value
+LH     Load halfword
+LLGC   Load logical character
+ST     Store 32-bit value
+STG    Store 64-bit value
+STH    Store halfword
+STC    Store character
+LA     Load address
+LAY    Load address with long displacement
+LARL   Load address relative long</code></pre>
+      <div class="callout analogy"><strong>Analogy</strong>Load brings data from the storeroom to the workbench. Store puts the result back.</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Character and byte movement</summary>
+    <div>
+      <pre><code>MVC    Move characters
+MVCL   Move characters long
+MVCLE  Move characters long extended
+CLC    Compare logical characters
+CLI    Compare logical immediate
+TR     Translate
+TRT    Translate and test
+XC     Exclusive OR characters
+NC     AND characters
+OC     OR characters</code></pre>
+      <p>Classic clear-storage idiom:</p>
+      <pre><code>         XC    AREA,AREA</code></pre>
+      <p>Learn length rules and overlap behavior before using idioms automatically.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Binary arithmetic</summary>
+    <div>
+      <pre><code>AR     Add register
+A      Add
+AGR    Add 64-bit registers
+AG     Add 64-bit
+AHI    Add halfword immediate
+S      Subtract
+SR     Subtract register
+M      Multiply
+D      Divide</code></pre>
+      <p>Study signed versus unsigned arithmetic, carry, overflow, multiplication widths, and divide requirements.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Compare and branch</summary>
+    <div>
+      <pre><code>C      Compare signed
+CL     Compare logical
+CR     Compare registers
+CG     Compare 64-bit
+CHI    Compare immediate
+CLC    Compare character areas
+BCR    Branch on condition register
+BC     Branch on condition
+BRC    Relative conditional branch
+BRCL   Relative conditional branch long
+BR     Branch register</code></pre>
+      <div class="callout analogy"><strong>Analogy</strong>A compare instruction writes a tiny verdict into the PSW. A branch reads that verdict and chooses the next road.</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Bit manipulation</summary>
+    <div>
+      <pre><code>TM     Test under mask
+TMH    Test high-order bits
+N      AND
+O      OR
+X      Exclusive OR
+NI     AND immediate
+OI     OR immediate
+XI     Exclusive OR immediate
+SLL    Shift left logical
+SRL    Shift right logical
+SLA    Shift left arithmetic
+SRA    Shift right arithmetic
+RISBG  Rotate then insert selected bits</code></pre>
+      <p>These instructions are essential for flags, masks, control-block fields, packed indicators, and compact status values.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Packed decimal</summary>
+    <div>
+      <pre><code>PACK
+UNPK
+ZAP
+AP
+SP
+MP
+DP
+CP
+CVD
+CVB
+ED
+EDMK</code></pre>
+      <p>Learn packed and zoned representations, sign nibbles, valid digits, decimal overflow, editing, and conversion.</p>
+      <div class="callout danger"><strong>Common failure</strong>Invalid packed-decimal digits or sign nibbles can generate a data exception, commonly seen as S0C7.</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Advanced instruction groups</summary>
+    <div>
+      <ul>
+        <li>Binary, decimal, and hexadecimal floating point</li>
+        <li>Vector instructions</li>
+        <li>Cryptographic facilities</li>
+        <li>Compare-and-swap and atomic operations</li>
+        <li>Transactional execution</li>
+        <li>Unicode and translation facilities</li>
+        <li>Compression, sorting, and specialized facilities</li>
+        <li>Privileged and semiprivileged instructions</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<section class="lesson searchable" id="directives">
+  <div class="kicker">Assembler-time control</div>
+  <h2>9. Directives, constants, storage, and mappings</h2>
+  <p>Assembler instructions guide the assembler. They are not necessarily CPU instructions.</p>
+
+  <pre><code>CSECT  RSECT  DSECT  LOCTR  START  END
+ENTRY  EXTRN  WXTRN  EQU    DC     DS
+ORG    LTORG  USING  DROP   COPY   PRINT
+TITLE  EJECT  AMODE  RMODE  CATTR  XATTR
+ALIAS  ADATA</code></pre>
+
+  <h3>DC — define constant</h3>
+  <pre><code>COUNT    DC    F'0'
+NAME     DC    CL20' '
+MAXIMUM  DC    H'100'
+POINTER  DC    A(ROUTINE)
+BIGPTR   DC    AD(ROUTINE64)</code></pre>
+
+  <h3>DS — define storage</h3>
+  <pre><code>WORKAREA DS    0D
+COUNTER  DS    F
+BUFFER   DS    CL256</code></pre>
+  <p><code>DS 0D</code> and similar declarations are commonly used to establish alignment without consuming the usual field contents.</p>
+
+  <h3>DSECT — map storage without allocating it</h3>
+  <pre><code>MYMAP    DSECT
+FIELD1   DS    F
+FIELD2   DS    CL8
+FIELD3   DS    H
+MYMAPLEN EQU   *-MYMAP</code></pre>
+
+  <div class="callout analogy">
+    <strong>Analogy: a transparent stencil</strong>
+    A DSECT is not the object itself. It is a labeled stencil laid over an existing block of storage so fields can be referenced by meaningful names.
+  </div>
+
+  <p>DSECTs are fundamental for parameter blocks, records, control blocks, work areas, save areas, system structures, and communication areas.</p>
+</section>
+
+<section class="lesson searchable" id="modules">
+  <div class="kicker">Program organization</div>
+  <h2>10. CSECTs, modules, program objects, and composite modules</h2>
+
+  <table>
+    <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Source module</td><td>The HLASM source text.</td></tr>
+      <tr><td>CSECT</td><td>A relocatable section of code or data. One source can contain multiple CSECTs.</td></tr>
+      <tr><td>Object module</td><td>Relocatable machine code produced by the assembler.</td></tr>
+      <tr><td>Load module</td><td>Traditional executable form, commonly associated with PDS program libraries.</td></tr>
+      <tr><td>Program object</td><td>Newer executable form, commonly stored in PDSE libraries or z/OS UNIX files.</td></tr>
+      <tr><td>Program module</td><td>General term for an executable load module or program object.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Composite module</h3>
+  <p>
+    “Composite module” is not one universal HLASM language construct. In many workplaces it means one executable
+    created by binding multiple independently assembled or compiled modules.
+  </p>
+
+  <div class="diagram">
+    <div class="flow">
+      <div class="node">MAINOBJ</div>
+      <div class="node">VALIDATEOBJ</div>
+      <div class="node">DATABASEOBJ</div>
+      <div class="node">FORMATOBJ</div>
+      <div class="arrow">→</div>
+      <div class="node"><strong>Binder</strong></div>
+      <div class="arrow">→</div>
+      <div class="node"><strong>CUSTOMER program object</strong><br><small>One executable containing many pieces</small></div>
+    </div>
+  </div>
+
+  <div class="callout analogy">
+    <strong>Analogy: a book assembled from chapters</strong>
+    Each object module is a chapter written separately. The binder builds the table of contents,
+    resolves cross-references, and publishes one complete book.
+  </div>
+
+  <h3>Multipart program object</h3>
+  <p>A multipart program object is different: it is one program object divided into multiple loadable segments or text classes.</p>
+
+  <h3>What “regular module” may mean</h3>
+  <ul>
+    <li>A module built from one object module</li>
+    <li>A traditional load module rather than a program object</li>
+    <li>A non-composite module</li>
+    <li>A non-GOFF object module</li>
+    <li>A normal application module rather than a special system module</li>
+  </ul>
+  <div class="callout warn"><strong>Workplace terminology warning</strong>Ask your build or support team exactly how they use “regular” and “composite.” The words can be local conventions.</div>
+</section>
+
+<section class="lesson searchable" id="binder">
+  <div class="kicker">Program management</div>
+  <h2>11. The binder</h2>
+  <p>The binder combines program pieces and turns relocatable code into an executable module.</p>
+
+  <h3>What the binder does</h3>
+  <ul>
+    <li>Resolves external symbols</li>
+    <li>Combines object modules, load modules, and program objects</li>
+    <li>Relocates address constants</li>
+    <li>Assigns entry points and aliases</li>
+    <li>Applies AMODE, RMODE, and reuse attributes</li>
+    <li>Uses autocall libraries</li>
+    <li>Produces maps and cross-reference reports</li>
+  </ul>
+
+  <h3>Topics to learn</h3>
+  <div class="grid two">
+    <div class="card">
+      <ul>
+        <li>External and weak external references</li>
+        <li>Relocation</li>
+        <li>Entry points and aliases</li>
+        <li>CSECT replacement</li>
+        <li>Autocall</li>
+        <li>Binder maps</li>
+      </ul>
+    </div>
+    <div class="card">
+      <ul>
+        <li>GOFF, XOBJ, and traditional object formats</li>
+        <li>Side decks and DLL processing</li>
+        <li>Program-object classes</li>
+        <li>Multipart program objects</li>
+        <li>Writable static areas</li>
+        <li>Rebinding</li>
+      </ul>
+    </div>
+  </div>
+
+  <pre><code>INCLUDE
+ENTRY
+ALIAS
+NAME
+ORDER
+REPLACE
+CHANGE
+LIBRARY
+MODE
+SETCODE</code></pre>
+
+  <div class="callout analogy">
+    <strong>Analogy: connecting city utilities</strong>
+    Each object module has unresolved pipes and wires. The binder connects all matching endpoints,
+    assigns final locations, and produces a city map showing where everything ended up.
+  </div>
+</section>
+
+<section class="lesson searchable" id="reentrancy">
+  <div class="kicker">Module behavior</div>
+  <h2>12. Reusable, reentrant, and refreshable modules</h2>
+
+  <table>
+    <thead><tr><th>Attribute</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Nonreusable</td><td>Designed for one execution; a fresh copy may be required for another.</td></tr>
+      <tr><td>Serially reusable</td><td>One copy may be reused, but not concurrently.</td></tr>
+      <tr><td>Reentrant (RENT)</td><td>Multiple tasks may execute the same copy concurrently.</td></tr>
+      <tr><td>Refreshable (REFR)</td><td>The system may replace the module image; the module cannot depend on self-modifications remaining.</td></tr>
+    </tbody>
+  </table>
+
+  <pre><code>REFR implies RENT
+RENT implies serially reusable</code></pre>
+
+  <div class="callout analogy">
+    <strong>Analogy: a shared recipe versus a marked-up worksheet</strong>
+    Reentrant code is a clean recipe many cooks can read at once. Each cook uses a separate worksheet for temporary values.
+    If cooks write directly on the shared recipe, they interfere with one another.
+  </div>
+
+  <h3>How to write reentrant assembler</h3>
+  <ul>
+    <li>Keep modifiable per-invocation data outside shared instruction storage.</li>
+    <li>Obtain a separate work area for each call.</li>
+    <li>Avoid self-modifying code.</li>
+    <li>Protect truly shared state with serialization.</li>
+    <li>Use appropriate binder attributes.</li>
+    <li>Do not store invocation-specific addresses in shared static fields.</li>
+  </ul>
+</section>
+
+<section class="lesson searchable" id="linkage">
+  <div class="kicker">Calling routines</div>
+  <h2>13. Linkage, save areas, and calling conventions</h2>
+  <pre><code>On traditional entry:
+R1  → parameter list
+R13 → caller-provided save area
+R14 → return address
+R15 → called routine entry address</code></pre>
+
+  <div class="callout analogy">
+    <strong>Analogy: handing work to another employee</strong>
+    R1 is the folder containing instructions and references. R14 is the return address telling the employee where to come back.
+    R13 is the filing area used to preserve the caller’s working state.
+  </div>
+
+  <h3>Save-area chain</h3>
+  <div class="diagram">
+    <div class="flow">
+      <div class="node">Caller save area</div><div class="arrow">↔</div>
+      <div class="node">Current save area<br><small>R13 points here</small></div><div class="arrow">↔</div>
+      <div class="node">Called routine save area</div>
+    </div>
+  </div>
+
+  <p>The traditional save area begins with 72 bytes for linkage and saved general registers. Some environments extend this structure.</p>
+
+  <h3>Instructions and services</h3>
+  <pre><code>BALR  BASR  BASSM  BRAS  BRASL  BR  BAKR  PR
+
+LINK  XCTL  LOAD  DELETE  ATTACH  DETACH</code></pre>
+
+  <h3>Language Environment</h3>
+  <ul>
+    <li><code>CEEENTRY</code> and <code>CEETERM</code></li>
+    <li>Dynamic storage areas and LE stack frames</li>
+    <li>Condition handling and feedback codes</li>
+    <li>Enclave, process, and thread concepts</li>
+    <li>31-bit, 64-bit, and XPLINK interoperability</li>
+    <li>Calling COBOL, PL/I, C/C++, and being called by them</li>
+  </ul>
+
+  <div class="callout danger">
+    <strong>Dump-analysis consequence</strong>
+    If a routine corrupts R13 or does not follow the save-area convention, the traceback chain may become unreliable or disappear.
+  </div>
+</section>
+
+<section class="lesson searchable" id="macros">
+  <div class="kicker">Compile-time programming</div>
+  <h2>14. Macros and conditional assembly</h2>
+  <p>The macro language runs while the source is being assembled. It can generate instructions, declarations, DSECTs, checks, and entire code patterns.</p>
+
+  <pre><code>MACRO and MEND
+Symbolic parameters
+Positional and keyword parameters
+Defaults
+&SYSLIST
+LCL and GBL
+SETA, SETB, SETC
+AIF and AGO
+ANOP
+ACTR
+MEXIT
+MNOTE
+AINSERT
+AREAD
+MHELP
+Sequence symbols
+Model statements
+System variable symbols
+Attribute references</code></pre>
+
+  <div class="callout analogy">
+    <strong>Analogy: a factory jig</strong>
+    A macro is a reusable manufacturing template. You provide measurements as parameters,
+    and it stamps out consistent assembler statements before the machine code is built.
+  </div>
+
+  <details>
+    <summary>Runtime branch versus conditional assembly</summary>
+    <div>
+      <p><strong>Runtime branch:</strong> the CPU chooses a path while the program runs.</p>
+      <p><strong>Conditional assembly:</strong> the assembler chooses which statements even exist in the final program.</p>
+    </div>
+  </details>
+</section>
+
+<section class="lesson searchable" id="storage">
+  <div class="kicker">Memory management</div>
+  <h2>15. Static and dynamic storage</h2>
+
+  <h3>Static storage</h3>
+  <pre><code>DC  DS  CSECT  RSECT  LOCTR</code></pre>
+
+  <h3>Dynamic storage below the bar</h3>
+  <pre><code>STORAGE OBTAIN
+STORAGE RELEASE
+GETMAIN
+FREEMAIN
+CPOOL</code></pre>
+
+  <h3>Storage above the bar</h3>
+  <pre><code>IARV64</code></pre>
+
+  <p>Study requested length, returned address, subpools, storage key, initialization, ownership, task or job-step lifetime, page alignment, and release responsibility.</p>
+
+  <div class="callout analogy">
+    <strong>Analogy: renting warehouse space</strong>
+    Obtaining storage is signing for a specific amount of space. Releasing storage returns it.
+    Using the area after release is like continuing to store goods in a unit after someone else has rented it.
+  </div>
+
+  <h3>Common storage errors</h3>
+  <ul>
+    <li>Uninitialized pointer</li>
+    <li>Double free</li>
+    <li>Wrong length during release</li>
+    <li>Writing beyond the allocated area</li>
+    <li>Using storage after release</li>
+    <li>31-bit versus 64-bit pointer confusion</li>
+    <li>Incorrect DSECT mapping</li>
+    <li>Wrong key or subpool</li>
+    <li>Code or control-block overlays</li>
+  </ul>
+</section>
+
+<section class="lesson searchable" id="services">
+  <div class="kicker">Operating-system interfaces</div>
+  <h2>16. z/OS assembler services</h2>
+
+  <div class="grid two">
+    <div class="card"><h3>Program management</h3><pre><code>LINK XCTL LOAD DELETE
+IDENTIFY ATTACH DETACH SYNCH</code></pre></div>
+    <div class="card"><h3>Storage</h3><pre><code>STORAGE GETMAIN FREEMAIN
+IARV64 CPOOL</code></pre></div>
+    <div class="card"><h3>Communication</h3><pre><code>WTO WTOR DOM</code></pre></div>
+    <div class="card"><h3>Timing</h3><pre><code>TIME STIMER STIMERM TTIMER</code></pre></div>
+    <div class="card"><h3>Synchronization</h3><pre><code>WAIT POST ENQ DEQ CS CSG</code></pre></div>
+    <div class="card"><h3>Recovery</h3><pre><code>ESTAE ESTAEX ESPIE SPIE
+SETRP SDWA processing</code></pre></div>
+  </div>
+
+  <h3>Dynamic allocation</h3>
+  <p>Learn SVC 99 request blocks, text units, allocation, unallocation, concatenation, and return/reason codes.</p>
+
+  <h3>Data sharing and naming</h3>
+  <ul>
+    <li>Name/token services</li>
+    <li>ENQ/DEQ</li>
+    <li>Common storage</li>
+    <li>Data spaces and hiperspaces</li>
+    <li>Shared memory objects</li>
+  </ul>
+</section>
+
+<section class="lesson searchable" id="datasets">
+  <div class="kicker">Data management</div>
+  <h2>17. Data-set and file programming</h2>
+
+  <h3>QSAM</h3>
+  <pre><code>DCB
+OPEN
+GET
+PUT
+CLOSE</code></pre>
+
+  <h3>BSAM</h3>
+  <pre><code>READ
+WRITE
+CHECK</code></pre>
+
+  <h3>BPAM</h3>
+  <p>Partitioned data-set access, including member-oriented processing.</p>
+
+  <h3>VSAM</h3>
+  <ul>
+    <li>ACB, RPL, and EXLST</li>
+    <li>OPEN, CLOSE, GET, PUT, POINT, and ERASE</li>
+    <li>Sequential and direct access</li>
+    <li>KSDS, ESDS, RRDS, and LDS</li>
+    <li>Control intervals, positioning, strings, and sharing</li>
+    <li>Return and reason codes</li>
+  </ul>
+
+  <h3>Advanced I/O</h3>
+  <p>EXCP, channel programs, CCWs, DEBs, UCBs, IOS, media manager, system logger, and z/OS UNIX file APIs.</p>
+
+  <div class="callout warn">
+    <strong>Recommended order</strong>
+    Begin with QSAM. Do not start with channel programs or EXCP unless your role specifically requires low-level I/O.
+  </div>
+</section>
+
+<section class="lesson searchable" id="dumps">
+  <div class="kicker">Diagnosis</div>
+  <h2>18. Abends and dump analysis</h2>
+
+  <h3>What to find first</h3>
+  <ul>
+    <li>Abend and reason code</li>
+    <li>PSW and instruction-length code</li>
+    <li>Program interruption code</li>
+    <li>Registers</li>
+    <li>Failing module and entry point</li>
+    <li>Module load address and offset</li>
+    <li>Save-area chain</li>
+    <li>Storage around operands</li>
+    <li>Trace data, SDWA, TCB, RB, and LE traceback</li>
+  </ul>
+
+  <h3>Common abend categories</h3>
+  <table>
+    <thead><tr><th>Abend</th><th>General category</th></tr></thead>
+    <tbody>
+      <tr><td>S0C1</td><td>Invalid or unavailable operation</td></tr>
+      <tr><td>S0C2</td><td>Privileged operation</td></tr>
+      <tr><td>S0C3</td><td>Execute-related exception</td></tr>
+      <tr><td>S0C4</td><td>Protection, addressing, or storage-reference failure</td></tr>
+      <tr><td>S0C5</td><td>Addressing exception category</td></tr>
+      <tr><td>S0C6</td><td>Specification exception</td></tr>
+      <tr><td>S0C7</td><td>Data exception, often invalid decimal data</td></tr>
+      <tr><td>S0C8</td><td>Fixed-point overflow</td></tr>
+      <tr><td>S0C9</td><td>Fixed-point divide</td></tr>
+      <tr><td>S0CA</td><td>Decimal overflow</td></tr>
+      <tr><td>S0CB</td><td>Decimal divide</td></tr>
+      <tr><td>S806</td><td>Requested module not found or unavailable</td></tr>
+      <tr><td>S878 / S80A</td><td>Virtual-storage shortage categories</td></tr>
+      <tr><td>S013</td><td>Data-set, DCB, or OPEN-related failure category</td></tr>
+      <tr><td>S322</td><td>Time limit exceeded</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <strong>Always consult the exact message and reason code</strong>
+    The table is a memory aid, not a replacement for the z/OS System Codes documentation.
+  </div>
+
+  <h3>Practical dump workflow</h3>
+  <ol>
+    <li><strong>Establish the reported failure.</strong> Record abend, reason, job step, module, messages, date, and system.</li>
+    <li><strong>Find the PSW and interrupt code.</strong> Determine instruction address, ILC, exception type, and AMODE.</li>
+    <li><strong>Identify the module.</strong> Determine which loaded module range contains the address.</li>
+    <li><strong>Calculate the offset.</strong></li>
+  </ol>
+
+  <pre><code>Failing address:      00000000_18A04F32
+Module load address:  00000000_18A04000
+                      -----------------
+Offset:                         000F32</code></pre>
+
+  <ol start="5">
+    <li><strong>Find the offset in the binder map and assembler listing.</strong></li>
+    <li><strong>Decode the instruction.</strong> Determine format, registers, displacement, length, and alignment.</li>
+    <li><strong>Inspect operand registers and effective addresses.</strong></li>
+    <li><strong>Inspect surrounding storage.</strong></li>
+    <li><strong>Follow the save-area chain.</strong></li>
+    <li><strong>Find the first corruption.</strong> The abend location may only be where earlier corruption became visible.</li>
+  </ol>
+
+  <h3>Worked operand example</h3>
+  <pre><code>         MVC   0(80,3),0(4)
+
+Destination address = contents of R3
+Source address      = contents of R4
+Length              = 80 bytes</code></pre>
+
+  <p>Check that both ranges are valid, mapped, accessible, and large enough.</p>
+
+  <div class="callout analogy">
+    <strong>Analogy: a car crash investigation</strong>
+    The abend instruction is where the crash became visible. The actual defect may be a damaged steering component installed much earlier.
+    Good dump analysis searches for the first corruption, not only the final symptom.
+  </div>
+</section>
+
+<section class="lesson searchable" id="ipcs">
+  <div class="kicker">Diagnostic tooling</div>
+  <h2>19. IPCS</h2>
+  <p>IPCS is the primary IBM facility for analyzing z/OS dumps, traces, and related machine-readable diagnostic sources.</p>
+
+  <h3>Sources it can process</h3>
+  <ul>
+    <li>SVC dumps</li>
+    <li>Stand-alone dumps</li>
+    <li>SYSMDUMP output</li>
+    <li>System traces</li>
+    <li>Active storage and other formatted sources</li>
+  </ul>
+
+  <h3>Skills to learn</h3>
+  <ul>
+    <li>Create and use dump directories</li>
+    <li>Select a dump source and address space</li>
+    <li>Use <code>STATUS</code> and summary reports</li>
+    <li>Display storage and registers</li>
+    <li>Use symbols and control-block formatters</li>
+    <li>Use <code>VERBX</code> component formatters</li>
+    <li>Analyze system trace, TCBs, RBs, and save areas</li>
+    <li>Qualify addresses by ASID, data space, or cross-memory context</li>
+    <li>Search storage and compare dumps</li>
+  </ul>
+
+  <div class="callout analogy">
+    <strong>Analogy: forensic laboratory</strong>
+    A raw dump is a warehouse full of evidence. IPCS adds labels, indexes, maps, and specialized instruments so the evidence can be interpreted.
+  </div>
+</section>
+
+<section class="lesson searchable" id="recovery">
+  <div class="kicker">Resilience</div>
+  <h2>20. Recovery programming</h2>
+  <p>Advanced assembler programs can install recovery environments, capture diagnostic information, clean up, retry safely, or allow the failure to continue upward.</p>
+
+  <ul>
+    <li>ESTAE and ESTAEX</li>
+    <li>SDWA mapping</li>
+    <li>Retry versus percolation</li>
+    <li><code>SETRP</code></li>
+    <li>Cleanup processing</li>
+    <li>Nested recovery</li>
+    <li>Functional and associated recovery routines</li>
+    <li>Retry addresses</li>
+    <li>Dump requests and diagnostic recording</li>
+    <li>Recovery under locks or disabled states</li>
+    <li>LE, CICS, and IMS recovery models</li>
+  </ul>
+
+  <div class="callout danger">
+    <strong>Retry is not automatically safe</strong>
+    If storage is corrupted, retrying can spread the damage. Recovery design must know exactly what state is valid and what resources are held.
+  </div>
+</section>
+
+<section class="lesson searchable" id="authorized">
+  <div class="kicker">Advanced systems programming</div>
+  <h2>21. Authorized assembler programming</h2>
+  <p>Study this only after application-level assembler is comfortable. Authorized code can affect the operating system, other address spaces, and system integrity.</p>
+
+  <h3>Authorization-related concepts</h3>
+  <ul>
+    <li>Problem state versus supervisor state</li>
+    <li>PSW keys 0–15</li>
+    <li>APF authorization and authorized libraries</li>
+    <li>SVC and PC routines</li>
+    <li>Cross-memory services</li>
+    <li>Data spaces and common storage</li>
+    <li>SRBs, TCBs, dispatching, locks, and latches</li>
+    <li>Disabled interruption states</li>
+    <li>FRRs and Recovery Termination Manager</li>
+    <li>System trace and serviceability</li>
+    <li>Control-block validation and integrity rules</li>
+  </ul>
+
+  <div class="callout danger">
+    <strong>Production warning</strong>
+    A defect in authorized assembler can damage much more than one application. Never experiment with authorized interfaces in production.
+  </div>
+</section>
+
+<section class="lesson searchable" id="crossmemory">
+  <div class="kicker">Extended addressability</div>
+  <h2>22. Cross-memory and extended addressability</h2>
+  <ul>
+    <li>Primary, secondary, and home address spaces</li>
+    <li>Access-register mode</li>
+    <li>Address-space numbers and ALETs</li>
+    <li>DU-AL and PASN-AL</li>
+    <li>Data spaces and hiperspaces</li>
+    <li><code>ALESERV</code> and <code>AXSET</code></li>
+    <li>Program-call instructions and PC routines</li>
+    <li><code>PC</code>, <code>PT</code>, <code>BAKR</code>, and <code>PR</code></li>
+    <li>Linkage stack</li>
+    <li>Cross-memory authorization</li>
+    <li>Address-space creation and termination</li>
+    <li>64-bit memory objects and <code>IARV64</code></li>
+  </ul>
+
+  <div class="callout analogy">
+    <strong>Analogy: secure inter-building corridors</strong>
+    Normal addressing keeps a worker inside one building. Cross-memory facilities provide controlled corridors,
+    passes, and checkpoints for reaching storage associated with another building.
+  </div>
+</section>
+
+<section class="lesson searchable" id="concurrency">
+  <div class="kicker">Parallel execution</div>
+  <h2>23. Concurrency and serialization</h2>
+  <p>Assembler provides little automatic protection against races. You must deliberately protect shared state.</p>
+
+  <ul>
+    <li>Task and address-space concurrency</li>
+    <li>Multiprocessor execution</li>
+    <li>Shared versus private storage</li>
+    <li>Compare-and-swap: <code>CS</code>, <code>CSG</code>, and related forms</li>
+    <li>ENQ/DEQ, latches, and locks</li>
+    <li>WAIT/POST and ECBs</li>
+    <li>Memory ordering and serialization</li>
+    <li>Deadlocks and lock hierarchy</li>
+    <li>Recovery while resources are held</li>
+    <li>Reentrant code and task-local work areas</li>
+  </ul>
+
+  <div class="callout analogy">
+    <strong>Analogy: two bank tellers updating the same account</strong>
+    Without synchronization, both can read the same old balance and overwrite each other’s work.
+    Atomic instructions or locks make the update indivisible.
+  </div>
+</section>
+
+<section class="lesson searchable" id="performance">
+  <div class="kicker">Optimization</div>
+  <h2>24. Performance engineering</h2>
+  <ul>
+    <li>Instruction latency and throughput</li>
+    <li>Register use and avoiding unnecessary storage traffic</li>
+    <li>Branch behavior</li>
+    <li>Cache locality and sequential access</li>
+    <li>Alignment and loop structure</li>
+    <li>String instructions versus explicit loops</li>
+    <li>Packed-decimal performance</li>
+    <li>Vectorization</li>
+    <li>Compare-and-swap and lock contention</li>
+    <li>Page faults, TLB behavior, and working-set size</li>
+    <li>Below-the-line storage pressure</li>
+    <li>Literal-pool and binder placement</li>
+    <li>CPU measurement, sampling, SMF, and hardware counters</li>
+    <li>Workload Manager implications</li>
+  </ul>
+
+  <div class="callout warn">
+    <strong>Optimization rule</strong>
+    Measure first. A shorter instruction sequence is not always faster on a modern processor,
+    and a micro-optimization can make code harder to diagnose or maintain.
+  </div>
+</section>
+
+<section class="lesson searchable" id="roadmap">
+  <div class="kicker">Curriculum</div>
+  <h2>25. Complete learning sequence</h2>
+
+  <div class="grid two">
+    <div class="card"><h3>Stage 1 — Mainframe foundations</h3><p>z/OS, TSO/ISPF, data sets, PDS/PDSE, JCL, JES, hexadecimal, binary, EBCDIC, packed decimal.</p></div>
+    <div class="card"><h3>Stage 2 — Basic HLASM</h3><p>Statements, DC, DS, registers, load/store, arithmetic, compare, branch, loops.</p></div>
+    <div class="card"><h3>Stage 3 — Addressability</h3><p>USING, DROP, base registers, displacement, indexing, literals, relative addressing.</p></div>
+    <div class="card"><h3>Stage 4 — Data structures</h3><p>DSECTs, records, parameter lists, tables, bit flags, packed decimal, alignment.</p></div>
+    <div class="card"><h3>Stage 5 — Linkage</h3><p>R1, R13, R14, R15, save areas, prologues, epilogues, parameters, return codes.</p></div>
+    <div class="card"><h3>Stage 6 — Build process</h3><p>Assembler JCL, SYSLIN, SYSLIB, SYSPRINT, SYSTERM, binder JCL, SYSLMOD, listings, maps.</p></div>
+    <div class="card"><h3>Stage 7 — Modular programming</h3><p>Multiple CSECTs, ENTRY, EXTRN, static and dynamic calls, composite modules, aliases, autocall, reentrancy.</p></div>
+    <div class="card"><h3>Stage 8 — Macros</h3><p>System macros, user macros, conditional assembly, COPY libraries, MHELP.</p></div>
+    <div class="card"><h3>Stage 9 — System services</h3><p>Storage, program management, WTO, timing, WAIT/POST, ENQ/DEQ, allocation, recovery.</p></div>
+    <div class="card"><h3>Stage 10 — Data management</h3><p>QSAM, BSAM, BPAM, VSAM, DCBs, ACBs, RPLs, OPEN/CLOSE, return codes.</p></div>
+    <div class="card"><h3>Stage 11 — Dumps and IPCS</h3><p>PSW, ILC, interrupt codes, registers, offsets, save-area chains, storage analysis, IPCS.</p></div>
+    <div class="card"><h3>Stage 12 — Advanced programming</h3><p>LE, interlanguage calls, 64-bit storage, access registers, cross-memory, authorized services, concurrency, performance.</p></div>
+  </div>
+
+  <h3>Six-month schedule</h3>
+  <table>
+    <thead><tr><th>Weeks</th><th>Focus</th></tr></thead>
+    <tbody>
+      <tr><td>1–2</td><td>Hex, binary, EBCDIC, registers, basic z/OS</td></tr>
+      <tr><td>3–4</td><td>Syntax, DC, DS, load/store, arithmetic</td></tr>
+      <tr><td>5–6</td><td>Compare, condition codes, branches, loops</td></tr>
+      <tr><td>7–8</td><td>Addressability, USING, DROP, literals, tables</td></tr>
+      <tr><td>9–10</td><td>DSECTs, packed decimal, record processing</td></tr>
+      <tr><td>11–12</td><td>Linkage, parameters, save areas</td></tr>
+      <tr><td>13–14</td><td>JCL, listings, binder</td></tr>
+      <tr><td>15–16</td><td>Multiple modules, CSECTs, ENTRY, EXTRN</td></tr>
+      <tr><td>17–18</td><td>Macros and conditional assembly</td></tr>
+      <tr><td>19–20</td><td>Storage, program management, services</td></tr>
+      <tr><td>21–22</td><td>Abends, PSWs, dumps, IPCS</td></tr>
+      <tr><td>23–24</td><td>Reentrancy, LE, 64-bit storage, advanced topics</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="lesson searchable" id="projects">
+  <div class="kicker">Hands-on practice</div>
+  <h2>26. Project sequence</h2>
+  <ol>
+    <li>Add and compare two numbers.</li>
+    <li>Process a fixed-length table.</li>
+    <li>Convert and total packed-decimal fields.</li>
+    <li>Parse a parameter list using a DSECT.</li>
+    <li>Call a separate assembler subroutine.</li>
+    <li>Bind multiple object modules into one composite executable.</li>
+    <li>Read and write a sequential data set.</li>
+    <li>Obtain and release dynamic storage.</li>
+    <li>Deliberately produce an S0C4 in a safe learning environment and diagnose it.</li>
+    <li>Deliberately produce an S0C7 and diagnose it.</li>
+    <li>Write a reentrant routine with a separate work area.</li>
+    <li>Call assembler from COBOL or call COBOL from assembler.</li>
+  </ol>
+
+  <div class="callout analogy">
+    <strong>Analogy: learning a musical instrument</strong>
+    Reading theory helps, but fluency comes from repeated small pieces that gradually add technique.
+    Each project above introduces one new difficulty while reusing earlier concepts.
+  </div>
+</section>
+
+<section class="lesson searchable" id="resources">
+  <div class="kicker">Official learning material</div>
+  <h2>27. Recommended resources</h2>
+
+  <ol>
+    <li><strong>IBM z/OS Basic Skills</strong> — operating-system, virtual-storage, application, and program-preparation context.</li>
+    <li><strong>IBM Z Xplore</strong> — free challenge-based practical mainframe learning.</li>
+    <li><strong>IBM Training: z/Architecture Assembler Language, Part 1</strong> — structured introductory course.</li>
+    <li><strong>HLASM Programmer’s Guide</strong> — running the assembler, options, listings, macros, object generation, and diagnostics.</li>
+    <li><strong>HLASM Language Reference</strong> — authoritative syntax reference.</li>
+    <li><strong>z/Architecture Principles of Operation</strong> — definitive architecture, PSW, instruction, interruption, and storage rules.</li>
+    <li><strong>z/OS MVS Programming: Assembler Services Guide</strong> — linkage, storage, program management, synchronization, and recovery.</li>
+    <li><strong>Assembler Services Reference volumes</strong> — exact macro interfaces, registers, parameters, return codes, and restrictions.</li>
+    <li><strong>z/OS MVS Program Management: User’s Guide and Reference</strong> — binder, load modules, program objects, maps, and attributes.</li>
+    <li><strong>z/OS MVS Extended Addressability Guide</strong> — 64-bit storage, data spaces, access registers, and cross-memory.</li>
+    <li><strong>MVS Diagnosis, IPCS, and System Codes publications</strong> — dump and abend diagnosis.</li>
+    <li><strong>Language Environment publications</strong> — interlanguage communication, LE-conforming assembler, and condition handling.</li>
+  </ol>
+
+  <h3>Official links referenced in the original guide</h3>
+  <ul>
+    <li><a href="https://www.ibm.com/docs/en/zos-basic-skills" target="_blank" rel="noopener">IBM z/OS Basic Skills</a></li>
+    <li><a href="https://www.ibm.com/products/z/resources/zxplore" target="_blank" rel="noopener">IBM Z Xplore</a></li>
+    <li><a href="https://www.ibm.com/docs/en/hla-and-tf/1.6.0" target="_blank" rel="noopener">IBM High Level Assembler documentation</a></li>
+    <li><a href="https://www.ibm.com/docs/en/zos/3.2.0" target="_blank" rel="noopener">IBM z/OS 3.2 documentation</a></li>
+    <li><a href="https://www.ibm.com/support/pages/ibm-z-linuxone-system-processor-optimization-primer" target="_blank" rel="noopener">IBM Z processor optimization primer</a></li>
+  </ul>
+
+  <div class="callout warn">
+    <strong>How to use the manuals</strong>
+    Do not read every reference manual cover to cover at the beginning. Use a structured course for sequence,
+    then consult the Language Reference and Principles of Operation for exact definitions while writing real programs.
+  </div>
+</section>
+
+<section class="lesson searchable" id="glossary">
+  <div class="kicker">Quick reference</div>
+  <h2>28. Glossary</h2>
+  <div class="grid two">
+    <div class="card"><span class="term">ADATA</span><p>Associated data emitted by the assembler for tooling and analysis.</p></div>
+    <div class="card"><span class="term">ALET</span><p>Access-list-entry token used in access-register addressing.</p></div>
+    <div class="card"><span class="term">AMODE</span><p>Addressing mode used while a program executes.</p></div>
+    <div class="card"><span class="term">Binder</span><p>Program-management component that combines and resolves modules into executables.</p></div>
+    <div class="card"><span class="term">CSECT</span><p>Relocatable control section containing code or data.</p></div>
+    <div class="card"><span class="term">DAT</span><p>Dynamic address translation from virtual to real storage.</p></div>
+    <div class="card"><span class="term">DSECT</span><p>Dummy section that maps a storage layout without allocating runtime storage.</p></div>
+    <div class="card"><span class="term">GOFF</span><p>Generalized object file format used for richer object information.</p></div>
+    <div class="card"><span class="term">ILC</span><p>Instruction-length code found in interruption information.</p></div>
+    <div class="card"><span class="term">IPCS</span><p>Interactive Problem Control System for analyzing dumps and traces.</p></div>
+    <div class="card"><span class="term">LE</span><p>Language Environment, the common runtime environment for many z/OS languages.</p></div>
+    <div class="card"><span class="term">PSW</span><p>Program Status Word containing execution state and instruction address.</p></div>
+    <div class="card"><span class="term">RENT</span><p>Reentrant module attribute.</p></div>
+    <div class="card"><span class="term">REFR</span><p>Refreshable module attribute.</p></div>
+    <div class="card"><span class="term">RMODE</span><p>Residence mode controlling where a module may be loaded.</p></div>
+    <div class="card"><span class="term">SDWA</span><p>System Diagnostic Work Area used during recovery processing.</p></div>
+    <div class="card"><span class="term">Save area</span><p>Storage used to preserve registers and chain routine calls.</p></div>
+    <div class="card"><span class="term">SVC</span><p>Supervisor call mechanism used to request operating-system services.</p></div>
+    <div class="card"><span class="term">USING</span><p>Assembler directive that establishes symbolic addressability through a register.</p></div>
+    <div class="card"><span class="term">VSAM</span><p>Virtual Storage Access Method for indexed and sequential data organizations.</p></div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<div class="footer">
+  <p>
+    This page is designed as a learning map rather than a replacement for IBM’s official architecture and z/OS manuals.
+    Exact instruction behavior, interruption rules, macro requirements, and return codes should always be verified in the applicable IBM publication.
+  </p>
+</div>
+
+<script>
+const sidebar = document.getElementById('sidebar');
+document.getElementById('openNav').addEventListener('click',()=>sidebar.classList.toggle('open'));
+
+const search = document.getElementById('search');
+const lessons = [...document.querySelectorAll('.searchable')];
+search.addEventListener('input',()=>{
+  const q = search.value.trim().toLowerCase();
+  lessons.forEach(s=>{
+    s.classList.toggle('hide-by-search', q && !s.innerText.toLowerCase().includes(q));
+  });
+});
+
+document.querySelectorAll('pre').forEach(pre=>{
+  const wrap=document.createElement('div');
+  wrap.className='code-wrap';
+  pre.parentNode.insertBefore(wrap,pre);
+  wrap.appendChild(pre);
+  const btn=document.createElement('button');
+  btn.className='copy-btn';
+  btn.textContent='Copy';
+  btn.addEventListener('click',async()=>{
+    await navigator.clipboard.writeText(pre.innerText);
+    btn.textContent='Copied';
+    setTimeout(()=>btn.textContent='Copy',1000);
+  });
+  wrap.appendChild(btn);
+});
+
+const checks=[...document.querySelectorAll('.checklist input[type="checkbox"]')];
+const progressBar=document.getElementById('progressBar');
+const progressText=document.getElementById('progressText');
+function updateProgress(){
+  const done=checks.filter(c=>c.checked).length;
+  const pct=checks.length ? Math.round(done/checks.length*100) : 0;
+  progressBar.style.width=pct+'%';
+  progressText.textContent=pct+'% of lesson checks complete';
+  localStorage.setItem('hlasmChecks',JSON.stringify(checks.map(c=>c.checked)));
+}
+const saved=JSON.parse(localStorage.getItem('hlasmChecks')||'null');
+if(saved) checks.forEach((c,i)=>c.checked=!!saved[i]);
+checks.forEach(c=>c.addEventListener('change',updateProgress));
+updateProgress();
+
+function expandAll(){document.querySelectorAll('details').forEach(d=>d.open=true)}
+function collapseAll(){document.querySelectorAll('details').forEach(d=>d.open=false)}
+
+const links=[...document.querySelectorAll('#toc a')];
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));
+    }
+  });
+},{rootMargin:'-20% 0px -70% 0px',threshold:0});
+lessons.forEach(s=>observer.observe(s));
+
+document.querySelectorAll('#toc a').forEach(a=>a.addEventListener('click',()=>sidebar.classList.remove('open')));
+</script>
+</body>
+</html>
+'''
+
+out.write_text(html, encoding="utf-8")
+print(f"Created: {out}")
+print(f"Size: {out.stat().st_size:,} bytes")
